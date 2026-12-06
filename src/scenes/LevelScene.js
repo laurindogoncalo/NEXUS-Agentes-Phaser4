@@ -45,34 +45,203 @@ export class LevelScene extends Phaser.Scene {
       graphics.destroy();
     };
 
-    makeRect('player_idle', 32, 48, 0x79b9d3, 0x17324d);
-    makeRect('player_run', 32, 48, 0x55a6c7, 0x17324d);
-    makeRect('player_jump', 32, 48, 0x3a91b8, 0x17324d);
-    makeRect('agent_patrol', 40, 48, 0xe4bb76, 0x17324d);
-    makeRect('agent_alert', 40, 48, 0xffcf70, 0x17324d);
-    makeRect('agent_chase', 40, 48, 0xff8a70, 0x17324d);
+    const createPlayerBot = (key, pose = 'idle') => {
+      const graphics = this.add.graphics();
+      const step = pose === 'run' ? 1 : pose === 'run_alt' ? -1 : 0;
+      const lifted = pose === 'jump' ? -2 : 0;
+      const outline = 0x17324d;
+      const eyeColor = pose === 'idle_alt' ? 0x36a5b1 : 0x79f0e2;
+
+      // Antena e cabeça com visor luminoso.
+      graphics.lineStyle(2, outline).lineBetween(16, 5, 16, 1);
+      graphics.fillStyle(0xf0ca4a).fillCircle(16, 2, 2);
+      graphics.fillStyle(0xd9f4f3).fillRoundedRect(7, 5 + lifted, 18, 14, 3);
+      graphics.lineStyle(2, outline).strokeRoundedRect(7, 5 + lifted, 18, 14, 3);
+      graphics.fillStyle(0x17324d).fillRoundedRect(10, 9 + lifted, 12, 6, 2);
+      graphics.fillStyle(eyeColor).fillRect(12, 11 + lifted, 3, 2);
+      graphics.fillStyle(eyeColor).fillRect(17, 11 + lifted, 3, 2);
+
+      // Tronco e painel de energia NEXUS.
+      graphics.fillStyle(0x2d819e).fillRoundedRect(5, 20 + lifted, 22, 17, 3);
+      graphics.lineStyle(2, outline).strokeRoundedRect(5, 20 + lifted, 22, 17, 3);
+      graphics.fillStyle(0x75d8d6).fillRoundedRect(10, 23 + lifted, 12, 9, 2);
+      graphics.fillStyle(0x17324d).fillRoundedRect(13, 25 + lifted, 6, 5, 1);
+      graphics.fillStyle(0xf0ca4a).fillCircle(16, 27 + lifted, 2);
+      graphics.fillStyle(0xb9f6ec).fillRect(7, 21 + lifted, 4, 2);
+      graphics.fillStyle(0xb9f6ec).fillRect(21, 21 + lifted, 4, 2);
+
+      // Braços, pernas e botas mudam ligeiramente de posição ao correr.
+      graphics.fillStyle(0x54b8c5).fillRoundedRect(1, 21 + lifted + step, 5, 13, 2);
+      graphics.lineStyle(1, outline).strokeRoundedRect(1, 21 + lifted + step, 5, 13, 2);
+      graphics.fillStyle(0x54b8c5).fillRoundedRect(26, 21 + lifted - step, 5, 13, 2);
+      graphics.lineStyle(1, outline).strokeRoundedRect(26, 21 + lifted - step, 5, 13, 2);
+      graphics.fillStyle(0x31536c).fillRoundedRect(8 + step, 36 + lifted, 7, 9 - Math.abs(step), 2);
+      graphics.fillStyle(0x31536c).fillRoundedRect(17 - step, 36 + lifted, 7, 9 - Math.abs(step), 2);
+      graphics.fillStyle(0x17324d).fillRoundedRect(6 + step, 43 + lifted, 9, 4, 1);
+      graphics.fillStyle(0x17324d).fillRoundedRect(17 - step, 43 + lifted, 9, 4, 1);
+
+      graphics.generateTexture(key, 32, 48);
+      graphics.destroy();
+    };
+
+    const createAgentBot = (key, state = 'patrol', alternate = false) => {
+      const graphics = this.add.graphics();
+      const outline = 0x18283b;
+      const stride = alternate ? 2 : 0;
+      const shell = state === 'chase' ? 0x963c51 : state === 'alert' ? 0xd48a3b : 0x9b7750;
+      const glow = state === 'chase' ? 0xff6072 : state === 'alert' ? 0xffdf70 : 0xf0ca75;
+      const lift = state === 'chase' && alternate ? -1 : 0;
+
+      // Sensor, cabeça blindada e luz de estado.
+      graphics.lineStyle(2, outline).lineBetween(20, 5, 20, 1);
+      graphics.fillStyle(glow).fillCircle(20, 2, 2);
+      graphics.fillStyle(0xd8e3e5).fillRoundedRect(9, 5 + lift, 22, 14, 3);
+      graphics.lineStyle(2, outline).strokeRoundedRect(9, 5 + lift, 22, 14, 3);
+      graphics.fillStyle(outline).fillRoundedRect(12, 9 + lift, 16, 5, 2);
+      graphics.fillStyle(glow).fillRoundedRect(15, 10 + lift, 10, 3, 1);
+      graphics.fillStyle(0xf4f7ed).fillCircle(17, 11 + lift, 1);
+
+      // Armadura e insígnia de segurança.
+      graphics.fillStyle(shell).fillRoundedRect(5, 20 + lift, 30, 17, 3);
+      graphics.lineStyle(2, outline).strokeRoundedRect(5, 20 + lift, 30, 17, 3);
+      graphics.fillStyle(0xe4bb76).fillRoundedRect(13, 23 + lift, 14, 10, 2);
+      graphics.fillStyle(outline).fillRoundedRect(16, 25 + lift, 8, 6, 1);
+      graphics.fillStyle(glow).fillCircle(20, 28 + lift, 2);
+      graphics.fillStyle(0xd8e3e5).fillRect(7, 21 + lift, 5, 3);
+      graphics.fillStyle(0xd8e3e5).fillRect(28, 21 + lift, 5, 3);
+
+      // Braços e botas pesadas distinguem os agentes do jogador.
+      graphics.fillStyle(shell).fillRoundedRect(0, 22 + lift - stride, 6, 14, 2);
+      graphics.lineStyle(1, outline).strokeRoundedRect(0, 22 + lift - stride, 6, 14, 2);
+      graphics.fillStyle(shell).fillRoundedRect(34, 22 + lift + stride, 6, 14, 2);
+      graphics.lineStyle(1, outline).strokeRoundedRect(34, 22 + lift + stride, 6, 14, 2);
+      graphics.fillStyle(0x344354).fillRoundedRect(10 + stride, 36 + lift, 8, 9, 2);
+      graphics.fillStyle(0x344354).fillRoundedRect(22 - stride, 36 + lift, 8, 9, 2);
+      graphics.fillStyle(outline).fillRoundedRect(8 + stride, 43 + lift, 11, 4, 1);
+      graphics.fillStyle(outline).fillRoundedRect(21 - stride, 43 + lift, 11, 4, 1);
+
+      graphics.generateTexture(key, 40, 48);
+      graphics.destroy();
+    };
+
+    createPlayerBot('player_idle');
+    createPlayerBot('player_idle_alt', 'idle_alt');
+    createPlayerBot('player_run_0', 'run');
+    createPlayerBot('player_run_1', 'run_alt');
+    createPlayerBot('player_jump', 'jump');
+    createAgentBot('agent_patrol');
+    createAgentBot('agent_alert_0', 'alert');
+    createAgentBot('agent_alert_1', 'alert', true);
+    createAgentBot('agent_chase_0', 'chase');
+    createAgentBot('agent_chase_1', 'chase', true);
     makeRect('platform', 128, 28, 0x45677a, 0x88c8db);
     makeRect('core', 28, 28, 0xf0ca4a, 0xfff0a6);
     makeRect('exit_closed', 54, 72, 0x6d8290, 0x17324d);
-    makeRect('exit_open', 54, 72, 0x55d1ba, 0xcffaf0);
+
+    const openDoor = this.add.graphics();
+    openDoor.fillStyle(0xe5a92f).fillRoundedRect(0, 0, 54, 72, 5);
+    openDoor.lineStyle(3, 0xffe69a).strokeRoundedRect(2, 2, 50, 68, 4);
+    openDoor.fillStyle(0x102b45).fillRoundedRect(8, 10, 38, 58, 3);
+    openDoor.fillStyle(0x39a9a5).fillRoundedRect(12, 15, 30, 48, 3);
+    openDoor.fillStyle(0x72e6d3, 0.9).fillRoundedRect(17, 20, 20, 36, 2);
+    openDoor.fillStyle(0xffe69a).fillRect(25, 16, 4, 43);
+    openDoor.fillStyle(0xfff4bd).fillCircle(27, 35, 7);
+    openDoor.fillStyle(0xf0b83b).fillRect(4, 9, 5, 54);
+    openDoor.fillStyle(0xf0b83b).fillRect(45, 9, 5, 54);
+    openDoor.generateTexture('exit_open', 54, 72);
+    openDoor.destroy();
   }
 
   createAnimations() {
     if (this.anims.exists('player_idle')) return;
-    this.anims.create({ key: 'player_idle', frames: [{ key: 'player_idle' }], frameRate: 1, repeat: -1 });
-    this.anims.create({ key: 'player_run', frames: [{ key: 'player_run' }, { key: 'player_idle' }], frameRate: 8, repeat: -1 });
+    this.anims.create({ key: 'player_idle', frames: [{ key: 'player_idle' }, { key: 'player_idle_alt' }], frameRate: 2, repeat: -1 });
+    this.anims.create({ key: 'player_run', frames: [{ key: 'player_run_0' }, { key: 'player_run_1' }], frameRate: 8, repeat: -1 });
     this.anims.create({ key: 'player_jump', frames: [{ key: 'player_jump' }], frameRate: 1, repeat: -1 });
-    this.anims.create({ key: 'agent_patrol', frames: [{ key: 'agent_patrol' }], frameRate: 1, repeat: -1 });
-    this.anims.create({ key: 'agent_alert', frames: [{ key: 'agent_alert' }], frameRate: 6, repeat: -1 });
-    this.anims.create({ key: 'agent_chase', frames: [{ key: 'agent_chase' }], frameRate: 8, repeat: -1 });
+    this.anims.create({ key: 'agent_patrol', frames: [{ key: 'agent_patrol' }, { key: 'agent_patrol' }], frameRate: 2, repeat: -1 });
+    this.anims.create({ key: 'agent_alert', frames: [{ key: 'agent_alert_0' }, { key: 'agent_alert_1' }], frameRate: 6, repeat: -1 });
+    this.anims.create({ key: 'agent_chase', frames: [{ key: 'agent_chase_0' }, { key: 'agent_chase_1' }], frameRate: 8, repeat: -1 });
   }
 
   createWorld() {
-    this.add.rectangle(640, 360, 1280, 720, 0xdceaf4).setDepth(-10);
+    this.add.rectangle(640, 360, 1280, 720, 0x0a1d31).setDepth(-20);
+    this.createBackdrop();
     this.platforms = this.physics.add.staticGroup();
     this.level.platforms.forEach(([x, y, width, height]) => {
       const platform = this.platforms.create(x, y, 'platform');
       platform.setDisplaySize(width, height).refreshBody();
+    });
+  }
+
+  createBackdrop() {
+    const art = this.add.graphics().setDepth(-15);
+    const coreLevel = this.levelNumber === 2;
+
+    // Painéis escuros e grelha técnica mantêm o contraste dos elementos jogáveis.
+    art.fillStyle(0x102b45, 1).fillRect(0, 92, 1280, 540);
+    art.fillStyle(0x143550, 0.72).fillRect(0, 92, 1280, 16);
+    art.fillStyle(0x07172a, 0.65).fillRect(0, 108, 1280, 18);
+    art.lineStyle(1, 0x2d6078, 0.25);
+    for (let y = 160; y < 630; y += 64) art.lineBetween(0, y, 1280, y);
+    for (let x = 32; x < 1280; x += 64) art.lineBetween(x, 126, x, 632);
+
+    // Bastidores de servidores e luzes de estado nas laterais da sala.
+    const rackXs = [26, 82, 1138, 1194];
+    rackXs.forEach((x, index) => {
+      art.fillStyle(0x081a2b, 0.78).fillRect(x, 176, 38, 300);
+      art.lineStyle(2, 0x315b70, 0.8).strokeRect(x, 176, 38, 300);
+      for (let y = 192; y < 456; y += 34) {
+        art.fillStyle(index % 2 === 0 ? 0x17435c : 0x1a3e56, 0.95).fillRect(x + 6, y, 26, 22);
+        art.fillStyle(y % 3 === 0 ? 0x55d1ba : 0xe4bb76, 0.85).fillRect(x + 10, y + 7, 4, 4);
+        art.fillStyle(0x5c8798, 0.55).fillRect(x + 18, y + 7, 10, 3);
+        art.fillStyle(0x5c8798, 0.4).fillRect(x + 18, y + 13, 7, 3);
+      }
+    });
+
+    if (coreLevel) {
+      // O laboratório central mostra a rede de sensores e o núcleo autónomo.
+      const cx = 640;
+      const cy = 320;
+      art.lineStyle(3, 0x53b9c9, 0.2).strokeCircle(cx, cy, 190);
+      art.lineStyle(2, 0x53b9c9, 0.28).strokeCircle(cx, cy, 152);
+      art.lineStyle(1, 0x86d9dc, 0.3).strokeCircle(cx, cy, 104);
+      art.fillStyle(0x14506b, 0.4).fillCircle(cx, cy, 74);
+      art.fillStyle(0x1c8292, 0.35).fillCircle(cx, cy, 48);
+
+      const nodes = [[485, 225], [790, 214], [830, 355], [710, 462], [515, 420]];
+      art.lineStyle(2, 0x67c7d0, 0.3);
+      nodes.forEach(([x, y]) => art.lineBetween(cx, cy, x, y));
+      nodes.forEach(([x, y], index) => {
+        art.fillStyle(index % 2 === 0 ? 0x69d8d3 : 0xf0ca4a, 0.7).fillCircle(x, y, 6);
+        art.lineStyle(2, 0x82e0dd, 0.45).strokeCircle(x, y, 12);
+      });
+      art.fillStyle(0x75e1d7, 0.75).fillCircle(cx, cy, 7);
+    } else {
+      // Cabos, condutas e caixas técnicas caracterizam a ala de manutenção.
+      art.fillStyle(0x183d55, 0.9).fillRect(0, 138, 1280, 10);
+      art.fillStyle(0x234f65, 0.9).fillRect(0, 148, 1280, 4);
+      art.lineStyle(4, 0x35718a, 0.48);
+      art.lineBetween(160, 148, 160, 246);
+      art.lineBetween(160, 246, 254, 246);
+      art.lineBetween(1090, 148, 1090, 212);
+      art.lineBetween(1090, 212, 1018, 212);
+      art.fillStyle(0x17435c, 0.95).fillRoundedRect(130, 244, 62, 46, 4);
+      art.fillStyle(0x17435c, 0.95).fillRoundedRect(1058, 210, 62, 46, 4);
+      art.lineStyle(2, 0x67c7d0, 0.8).strokeRoundedRect(130, 244, 62, 46, 4);
+      art.lineStyle(2, 0x67c7d0, 0.8).strokeRoundedRect(1058, 210, 62, 46, 4);
+      art.fillStyle(0xf0ca4a, 0.8).fillRect(142, 257, 12, 8);
+      art.fillStyle(0x62d4c6, 0.8).fillRect(166, 257, 14, 4);
+      art.fillStyle(0x62d4c6, 0.8).fillRect(1070, 224, 12, 8);
+      art.fillStyle(0xf0ca4a, 0.8).fillRect(1094, 224, 14, 4);
+    }
+
+    // Pequenas balizas de circuito ligam visualmente a arquitetura aos agentes inteligentes.
+    const circuitPoints = coreLevel
+      ? [[294, 180], [978, 164], [310, 504], [970, 520]]
+      : [[310, 188], [570, 202], [770, 186], [980, 188], [420, 470], [850, 500]];
+    circuitPoints.forEach(([x, y], index) => {
+      art.lineStyle(1, 0x62c8ca, 0.35).lineBetween(x - 24, y, x + 24, y);
+      art.fillStyle(index % 2 === 0 ? 0x62d4c6 : 0xf0ca4a, 0.6).fillCircle(x, y, 3);
+      art.fillStyle(0x62c8ca, 0.25).fillRect(x - 10, y + 10, 20, 2);
     });
   }
 
@@ -101,7 +270,11 @@ export class LevelScene extends Phaser.Scene {
   }
 
   createExit() {
+    this.exitGlow = this.add.ellipse(this.level.exit.x, this.level.exit.y, 88, 104, 0xf0b83b, 0.28)
+      .setDepth(-1)
+      .setVisible(false);
     this.exit = this.physics.add.staticSprite(this.level.exit.x, this.level.exit.y, 'exit_closed');
+    this.exit.setDepth(1);
     this.exit.body.setSize(54, 72).setOffset(0, 0);
   }
 
@@ -164,7 +337,10 @@ export class LevelScene extends Phaser.Scene {
 
     if (this.coresCollected === 3) {
       this.exit.setTexture('exit_open');
+      this.exitGlow.setVisible(true);
+      this.tweens.add({ targets: this.exitGlow, alpha: 0.7, duration: 650, yoyo: true, repeat: -1 });
       this.statusText.setText('Saída ativada - alcança a porta!');
+      this.statusText.setStyle({ color: '#ffd66b', backgroundColor: '#0a1d31' });
     } else {
       this.statusText.setText(`Núcleo recolhido (${this.coresCollected}/3)`);
     }

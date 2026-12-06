@@ -18,6 +18,17 @@
 - `DistractionBeacon`: representa o sinalizador ativo e o seu tempo.
 - `LevelManager`: guarda os dados dos níveis 1 e 2.
 
+## Cenário visual
+
+O cenário reforça o tema de agentes inteligentes através de duas áreas da instalação NEXUS:
+
+- **Nível 1 — Manutenção:** bastidores de servidores, condutas e caixas técnicas.
+- **Nível 2 — Núcleo Central:** anéis de sensores e nós ligados em rede, como uma representação visual das entradas que influenciam as decisões dos agentes.
+
+O fundo é desenhado com Phaser Graphics por trás das plataformas. É decorativo: não tem colisões e não altera as rotas, a física nem a Utility AI. As linhas e luzes usam pouco contraste para manter o jogador, os núcleos e os agentes fáceis de ver.
+
+A saída começa em cinzento escuro. Ao recolher o terceiro núcleo, passa para dourado e turquesa e recebe um halo pulsante; a mensagem de objetivo também muda para dourado. A alteração é apenas visual: o desbloqueio continua a depender do contador de três núcleos.
+
 ## FSM
 
 Os estados são `PATROL`, `DETECT`, `CHASE`, `INVESTIGATE` e `RETURN`.

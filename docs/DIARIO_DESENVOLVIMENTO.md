@@ -72,3 +72,24 @@ Este diário contém apenas atividades realizadas nesta sessão.
 - Ao chegar ao sinal, o agente permanece brevemente no local; um sinal já investigado deixa de o atrair repetidamente. Quando o sinal expira, o agente retoma a perseguição ou a rota.
 - Acrescentados testes unitários para a prioridade e a persistência do objetivo do sinalizador.
 - A confirmação visual final ainda deve ser feita no browser.
+
+## 6 de dezembro de 2026 - identidade visual dos personagens
+
+- O estudante confirmou que já concluiu a validação da partida completa no browser e propôs avançar para o aspeto visual.
+- Substituídos os retângulos do jogador e dos agentes por personagens robóticos desenhados com Phaser Graphics: visor, antena, painel de energia, braços e botas.
+- Criadas poses para repouso, corrida, salto, patrulha, alerta e perseguição; os agentes mantêm cores diferentes conforme o estado da IA.
+- Preservadas as dimensões das texturas, as caixas de colisão, a física e a lógica de jogo. Plataformas, núcleos e saída não foram alterados.
+- Atualizados o fundo exterior e a apresentação pixelada do canvas; registada a origem dos recursos em `ASSET_CREDITS.md`.
+
+## 6 de dezembro de 2026 - cenários temáticos para os níveis
+
+- Criada uma ambientação própria para a instalação NEXUS, inspirada no estilo pixel art partilhado como referência, sem copiar personagens ou cenários dessa imagem.
+- O nível 1 recebeu bastidores de servidores, condutas e painéis de manutenção; o nível 2 recebeu um núcleo central com anéis e nós de sensores ligados em rede.
+- Os elementos foram desenhados com Phaser Graphics em camada de fundo e não têm colisões. A lógica da partida, as plataformas e as rotas dos agentes foram preservadas.
+- Atualizado o guia de defesa para explicar como o cenário comunica o tema de agentes inteligentes e tomada de decisão.
+
+## 6 de dezembro de 2026 - destaque visual da saída
+
+- A pedido do estudante, a saída desbloqueada passou a usar moldura dourada, portal turquesa e halo pulsante para se distinguir do cenário azul.
+- A mensagem apresentada ao recolher o terceiro núcleo também muda para dourado e fundo escuro.
+- A porta fechada, a condição dos três núcleos e a respetiva colisão mantêm o comportamento original.

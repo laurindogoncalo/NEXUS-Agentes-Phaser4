@@ -44,7 +44,10 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
 
     return {
       PATROL: {
-        enter: () => this.setTint(0xffffff),
+        enter: () => {
+          this.setTint(0xffffff);
+          this.play('agent_patrol', true);
+        },
         execute: () => {
           const utility = this.calculateUtility(player, beaconPosition, cores);
           if (this.shouldInvestigateBeacon(player, beaconPosition, cores, beaconActive, utility.selected)) {
@@ -143,7 +146,10 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
         }
       },
       RETURN: {
-        enter: () => this.setTint(0xa8c0ce),
+        enter: () => {
+          this.setTint(0xa8c0ce);
+          this.play('agent_patrol', true);
+        },
         execute: () => {
           if (this.shouldInvestigateBeacon(player, beaconPosition, cores, beaconActive)) {
             this.beginBeaconInvestigation(beaconPosition);

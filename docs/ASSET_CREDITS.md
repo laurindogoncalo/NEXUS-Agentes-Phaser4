@@ -2,8 +2,10 @@
 
 ## Estado atual
 
-O MVP usa recursos visuais gerados por código neste projeto e não descarrega imagens ou sons externos.
-As formas geométricas coloridas são placeholders originais criados com Phaser Graphics.
+O jogo usa recursos visuais originais gerados pelo próprio código e não descarrega imagens ou sons externos.
+O jogador e os agentes são pequenos robôs desenhados com Phaser Graphics, com poses animadas e cores que distinguem patrulha, alerta e perseguição. As suas dimensões e caixas de colisão mantêm-se iguais.
+Os fundos também são desenhados por código: uma ala de manutenção no nível 1 e um laboratório de núcleo central no nível 2.
+As plataformas e os núcleos continuam a usar formas geométricas simples; são elementos visuais provisórios. A saída usa uma textura própria desenhada por código e destaca-se em dourado/turquesa quando desbloqueada.
 
 ## Recursos originais necessários
 

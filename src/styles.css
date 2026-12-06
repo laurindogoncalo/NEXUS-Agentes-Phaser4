@@ -3,9 +3,10 @@ html, body, #game {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #071b33;
+  background: radial-gradient(ellipse at center, #153653 0%, #071b33 72%);
 }
 
 canvas {
   display: block;
+  image-rendering: pixelated;
 }
