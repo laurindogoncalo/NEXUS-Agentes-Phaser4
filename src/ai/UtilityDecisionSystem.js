@@ -1,5 +1,9 @@
 import { UTILITY_WEIGHTS } from '../config/GameConstants.js';
 
+export function shouldPrioritizeBeacon({ beaconActive, utilityAction, alreadyInvestigatingBeacon }) {
+  return Boolean(beaconActive && (alreadyInvestigatingBeacon || utilityAction === 'investigate'));
+}
+
 export class UtilityDecisionSystem {
   decide({ distanceToPlayer, playerVisible, beacon, beaconDistance, coreDistance }) {
     const normalizedDistance = 1 - Math.min(distanceToPlayer / 600, 1);

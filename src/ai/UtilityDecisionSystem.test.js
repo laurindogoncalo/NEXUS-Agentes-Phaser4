@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { UtilityDecisionSystem } from './UtilityDecisionSystem.js';
+import { UtilityDecisionSystem, shouldPrioritizeBeacon } from './UtilityDecisionSystem.js';
 
 test('persegue quando o jogador está perto e visível', () => {
   const system = new UtilityDecisionSystem();
@@ -26,6 +26,22 @@ test('o sinalizador pode superar a perseguição', () => {
   });
 
   assert.equal(result.selected, 'investigate');
+});
+
+test('mantém prioridade no sinalizador enquanto o agente já o investiga', () => {
+  assert.equal(shouldPrioritizeBeacon({
+    beaconActive: true,
+    utilityAction: 'chase',
+    alreadyInvestigatingBeacon: true
+  }), true);
+});
+
+test('não segue um sinalizador que já expirou', () => {
+  assert.equal(shouldPrioritizeBeacon({
+    beaconActive: false,
+    utilityAction: 'investigate',
+    alreadyInvestigatingBeacon: true
+  }), false);
 });
 
 test('protege um núcleo próximo quando não há jogador visível nem sinalizador', () => {

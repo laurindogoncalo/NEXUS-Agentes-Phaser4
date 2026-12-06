@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_SETTINGS } from '../config/GameConstants.js';
 import { StateMachine } from '../ai/StateMachine.js';
-import { UtilityDecisionSystem } from '../ai/UtilityDecisionSystem.js';
+import { UtilityDecisionSystem, shouldPrioritizeBeacon } from '../ai/UtilityDecisionSystem.js';
 
 export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y, route, direction = 1) {
@@ -14,6 +14,8 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
     this.route = route;
     this.routeIndex = direction > 0 ? 1 : 0;
     this.lastKnownPosition = null;
+    this.investigatingBeacon = false;
+    this.investigatedBeacon = null;
     this.playerVisibleTimer = 0;
     this.playerLostTimer = 0;
     this.utilitySystem = new UtilityDecisionSystem();
@@ -27,7 +29,7 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
     if (visible) {
       this.playerVisibleTimer += delta;
       this.playerLostTimer = 0;
-      this.lastKnownPosition = { x: player.x, y: player.y };
+      if (!this.investigatingBeacon) this.lastKnownPosition = { x: player.x, y: player.y };
     } else {
       this.playerVisibleTimer = 0;
       this.playerLostTimer += delta;
@@ -37,7 +39,7 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
   }
 
   createStateContext(player, beacon, cores, visible, playerDistance, now, delta) {
-    const beaconActive = beacon?.isActive(now);
+    const beaconActive = Boolean(beacon?.isActive(now)) && this.investigatedBeacon !== beacon;
     const beaconPosition = beaconActive ? beacon.getPosition() : null;
 
     return {
@@ -45,11 +47,10 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
         enter: () => this.setTint(0xffffff),
         execute: () => {
           const utility = this.calculateUtility(player, beaconPosition, cores);
-          if (visible && playerDistance < GAME_SETTINGS.detectionRange && this.playerVisibleTimer > 180) {
+          if (this.shouldInvestigateBeacon(player, beaconPosition, cores, beaconActive, utility.selected)) {
+            this.beginBeaconInvestigation(beaconPosition);
+          } else if (visible && playerDistance < GAME_SETTINGS.detectionRange && this.playerVisibleTimer > 180) {
             this.stateMachine.transitionTo('DETECT');
-          } else if (utility.selected === 'investigate' && beaconActive) {
-            this.lastKnownPosition = beaconPosition;
-            this.stateMachine.transitionTo('INVESTIGATE');
           } else if (utility.selected === 'protectCore') {
             const core = this.findNearestCore(cores);
             if (core) this.moveTowards(core.x, core.y, GAME_SETTINGS.patrolSpeed);
@@ -68,7 +69,9 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
         },
         execute: () => {
           this.detectTimer += delta;
-          if (visible && this.detectTimer >= 220) {
+          if (this.shouldInvestigateBeacon(player, beaconPosition, cores, beaconActive)) {
+            this.beginBeaconInvestigation(beaconPosition);
+          } else if (visible && this.detectTimer >= 220) {
             this.stateMachine.transitionTo('CHASE');
           } else if (this.playerVisibleTimer <= 0) {
             this.stateMachine.transitionTo('INVESTIGATE');
@@ -82,9 +85,8 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
         },
         execute: () => {
           const utility = this.calculateUtility(player, beaconPosition, cores);
-          if (beaconActive && utility.selected === 'investigate') {
-            this.lastKnownPosition = beaconPosition;
-            this.stateMachine.transitionTo('INVESTIGATE');
+          if (this.shouldInvestigateBeacon(player, beaconPosition, cores, beaconActive, utility.selected)) {
+            this.beginBeaconInvestigation(beaconPosition);
             return;
           }
           if (!visible && this.playerLostTimer > 900) {
@@ -97,7 +99,33 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
       INVESTIGATE: {
         enter: () => this.setTint(0x70cbd7),
         execute: () => {
-          if (visible && playerDistance < GAME_SETTINGS.detectionRange) {
+          const beaconWins = this.shouldInvestigateBeacon(player, beaconPosition, cores, beaconActive);
+          if (beaconWins) {
+            this.investigatingBeacon = true;
+            this.lastKnownPosition = { ...beaconPosition };
+            const beaconDistance = Phaser.Math.Distance.Between(this.x, this.y, beaconPosition.x, beaconPosition.y);
+            if (beaconDistance < 28) {
+              this.setVelocity(0, 0);
+              this.investigateTimer = (this.investigateTimer || 0) + delta;
+              if (this.investigateTimer > 1400) {
+                this.investigateTimer = 0;
+                this.investigatingBeacon = false;
+                this.investigatedBeacon = beacon;
+                this.lastKnownPosition = null;
+                this.stateMachine.transitionTo('RETURN');
+              }
+            } else {
+              this.investigateTimer = 0;
+              this.moveTowards(beaconPosition.x, beaconPosition.y, 110);
+            }
+          } else if (this.investigatingBeacon) {
+            this.investigatingBeacon = false;
+            this.investigateTimer = 0;
+            this.lastKnownPosition = null;
+            this.stateMachine.transitionTo(
+              visible && playerDistance < GAME_SETTINGS.detectionRange ? 'CHASE' : 'RETURN'
+            );
+          } else if (visible && playerDistance < GAME_SETTINGS.detectionRange) {
             this.stateMachine.transitionTo('CHASE');
           } else if (this.lastKnownPosition) {
             this.moveTowards(this.lastKnownPosition.x, this.lastKnownPosition.y, 110);
@@ -117,6 +145,10 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
       RETURN: {
         enter: () => this.setTint(0xa8c0ce),
         execute: () => {
+          if (this.shouldInvestigateBeacon(player, beaconPosition, cores, beaconActive)) {
+            this.beginBeaconInvestigation(beaconPosition);
+            return;
+          }
           const nearest = this.route[this.routeIndex];
           this.moveTowards(nearest[0], nearest[1], GAME_SETTINGS.patrolSpeed);
           if (Phaser.Math.Distance.Between(this.x, this.y, nearest[0], nearest[1]) < 20) {
@@ -125,6 +157,23 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
         }
       }
     };
+  }
+
+  shouldInvestigateBeacon(player, beaconPosition, cores, beaconActive, selectedAction = null) {
+    if (!beaconActive || !beaconPosition) return false;
+    const utilityAction = selectedAction ?? this.calculateUtility(player, beaconPosition, cores).selected;
+    return shouldPrioritizeBeacon({
+      beaconActive,
+      utilityAction,
+      alreadyInvestigatingBeacon: this.investigatingBeacon
+    });
+  }
+
+  beginBeaconInvestigation(beaconPosition) {
+    this.investigatingBeacon = true;
+    this.investigateTimer = 0;
+    this.lastKnownPosition = { ...beaconPosition };
+    this.stateMachine.transitionTo('INVESTIGATE');
   }
 
   calculateUtility(player, beaconPosition, cores) {

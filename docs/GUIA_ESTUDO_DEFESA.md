@@ -72,7 +72,42 @@ Depois de o contador chegar a três.
 Os núcleos usam slots seguros predefinidos e as patrulhas usam rotas também predefinidas.
 
 **Como o nível 2 é mais difícil?**  
-Tem três agentes, plataformas mais complexas e mais deslocação vertical.
+Tem dois agentes, plataformas mais complexas e mais deslocação vertical. A patrulha inferior e a patrulha intermédia mantêm pressões em zonas diferentes.
 
 **Como reiniciar?**  
 Menu ou ecrã final reiniciam os valores de nível, pontuação e vidas.
+
+## Roteiro de validação manual da partida
+
+Use este roteiro para demonstrar o jogo e confirmar os resultados no browser. A validação ponta a ponta ainda está pendente; os testes automatizados existentes cobrem a FSM e a Utility AI, não substituindo esta experiência completa.
+
+1. No menu, inicia o jogo com **JOGAR** ou Enter. Confirma nível 1, três vidas e `NÚCLEOS 0/3`.
+2. Tenta alcançar a saída sem recolher os núcleos. Resultado esperado: a porta continua bloqueada e aparece uma mensagem de bloqueio.
+3. Recolhe os três núcleos. Confirma que o contador chega a `3/3` e que a porta muda para o estado aberto.
+4. Alcança a porta. Resultado esperado: progressão para o nível 2, com o jogador no ponto inicial, três novos núcleos e agentes adicionais.
+5. Repete a recolha e alcança a saída do segundo nível. Resultado esperado: ecrã de vitória com pontuação final.
+6. Reinicia pelo ecrã final. Confirma nível 1, pontuação reiniciada e três vidas.
+7. Deixa um agente tocar no jogador. Confirma perda de uma vida e um breve período de invulnerabilidade. Repete até zero para confirmar o ecrã de derrota e testa o reinício também nesse caminho.
+8. Durante uma perseguição, usa **E**. Observa o sinalizador, o contador de usos e o estado do agente; quando a utilidade de investigar for maior, o agente deverá passar a `INVESTIGATE` e deslocar-se para o sinal.
+
+Controlos: setas ou **A/D** para mover, Espaço ou **W** para saltar, **E** para o sinalizador. Regista separadamente qualquer resultado que difira do esperado; não marques a partida como validada só com base nos testes unitários.
+
+## Observações da validação no browser - 5 de dezembro
+
+- O menu e o nível 1 abriram no browser do VS Code em `http://127.0.0.1:5174/` porque a porta 5173 já estava ocupada.
+- Durante a perseguição, o sinalizador consumiu uma utilização e o agente passou de `CHASE` para `INVESTIGATE`; o efeito visual apareceu junto do jogador.
+- Foi possível atingir o ecrã de derrota e usar `JOGAR NOVAMENTE`; a nova partida mostrou três vidas, zero pontos e zero núcleos.
+- Ficam pendentes a recolha dos três núcleos, o estado da saída, a mudança para o nível 2 e o ecrã de vitória. Não apresentar estes pontos como testados até confirmar o resultado no jogo.
+
+## Entrega final segundo o enunciado
+
+Além do jogo e do repositório, preparar um relatório de até seis páginas (capa, referências e diário não contam para esse limite), anexar o diário e criar um vídeo demonstrativo/promocional de cerca de 20 segundos. O relatório deve explicar as funcionalidades, os dois conceitos técnicos, a contribuição humana e da IA, um problema técnico real e respetiva solução, e melhorias futuras. O estudante deve conseguir explicar e alterar o código na defesa.
+
+## Acessibilidade dos saltos no nível 2
+
+O impulso vertical do jogador é 430 e a gravidade Arcade é 900. A altura máxima idealizada de um salto é aproximadamente `v²/(2g) = 430²/(2×900) ≈ 103` unidades. Uma plataforma mais de 103 unidades acima da superfície de partida não pode ser alcançada por um salto simples. No nível 2, os desníveis de 110–124 unidades excediam esse limite. As alturas dos degraus foram ajustadas para cerca de 80–84 unidades e os núcleos foram reposicionados sobre as plataformas correspondentes. A geometria ajustada ainda deve ser confirmada jogando a rota no browser.
+
+
+## Como o agente reage ao sinalizador
+
+A Utility AI compara a pontuação de investigar o sinal com as de perseguir e proteger um núcleo. Quando investigar vence, a FSM passa a `INVESTIGATE` e mantém esse objetivo enquanto o sinal está ativo, mesmo que o agente volte a ver o jogador. O agente dirige-se ao ponto fixo onde o sinal foi ativado, espera brevemente nesse local e depois regressa à rota. Se o sinal expirar antes da chegada, retoma a perseguição quando vê o jogador ou regressa à patrulha. Um sinal que já foi investigado não reinicia a mesma atração continuamente.

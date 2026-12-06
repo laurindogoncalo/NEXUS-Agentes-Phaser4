@@ -26,3 +26,49 @@ Este diário contém apenas atividades realizadas nesta sessão.
 - Reforçada a integração visual de estados durante a detecção e perseguição.
 - Adicionados testes unitários para Utility AI e `StateMachine` usando o executor padrão do Node.js.
 - Acrescentado teste de prioridade do sinalizador e teste de proteção de núcleo próximo.
+
+## 5 de dezembro de 2026 - retoma e validação técnica
+
+- Retomado o trabalho a partir do commit `8249b81` (`Improve autonomous agents AI and add tests`), na branch `main`, sincronizada com `origin/main`.
+- Confirmado que o diretório de trabalho estava limpo; não havia alterações locais por preservar.
+- Consultados o relatório inicial, o README, o guia de defesa e o diário. Mantido o âmbito aprovado: jogo de plataformas 2D, dois níveis, três núcleos por nível, saída bloqueada, vidas e agentes autónomos com FSM e Utility AI.
+- Executado `npm test`: os cinco testes da máquina de estados e do sistema de decisão passaram.
+- Executado `npm run build`: compilação de produção concluída. O Vite assinalou que o bundle JavaScript ultrapassa 500 kB; não impediu a compilação.
+- Tentada a abertura no browser integrado através do servidor local; o browser não conseguiu ligar-se ao servidor. A partida completa não foi validada nesta sessão.
+- Próxima validação manual: recolher três núcleos e testar a saída antes/depois da recolha, completar os dois níveis, observar perda e reinício, e usar o sinalizador durante perseguição. Confirmar também vidas, vitória/derrota e estados da FSM no HUD.
+
+## 5 de dezembro de 2026 - enunciado e teste manual inicial
+
+- Lido o enunciado final da UC Sistemas Multimédia (2026/2027) e comparado com a proposta aprovada. Mantido o tema de agentes inteligentes e tomada de decisão e a ideia central do NEXUS.
+- Confirmados no enunciado os itens da entrega final: jogo, repositório, relatório curto (máximo de seis páginas, sem contar capa, referências e diário), diário anexo e vídeo demonstrativo/promocional de aproximadamente 20 segundos. O prazo indicado é 8 de dezembro de 2026; a defesa está indicada para 9 de dezembro.
+- Aberto o jogo no browser integrado do VS Code em `http://127.0.0.1:5174/`; a porta `5173` estava ocupada e o Vite escolheu `5174`.
+- Iniciada uma partida e confirmada a apresentação do nível 1, HUD e controlos.
+- Testado o sinalizador durante uma perseguição: o contador passou de dois usos para um e o agente mudou de `CHASE` para `INVESTIGATE`, dirigindo-se ao sinal temporário.
+- Atingido o ecrã de derrota e confirmado que o botão `JOGAR NOVAMENTE` inicia uma nova partida com três vidas e pontuação/núcleos reiniciados.
+- A partida completa ainda não foi concluída: faltam confirmar a recolha dos três núcleos, o bloqueio/desbloqueio da saída, a progressão para o nível 2 e a vitória final. Não foram alterados ficheiros de código nesta sessão.
+- Registada a utilização do ChatGPT/Codex como apoio à leitura do enunciado, explicação e validação funcional; o estudante deve rever e justificar pessoalmente cada comportamento demonstrado.
+
+## 6 de dezembro de 2026 - acessibilidade dos saltos no nível 2
+
+- Recebido e reproduzido o relato de que um degrau no nível 2 parecia inalcançável durante o salto.
+- Comparados os dados do nível com a física do jogador: com impulso de salto 430 e gravidade 900, a altura máxima teórica é cerca de 103 unidades (`430² / (2 × 900)`). Alguns desníveis verticais existentes eram de 110 a 124 unidades.
+- Baixadas as plataformas de subida do nível 2 para limitar os degraus da rota a aproximadamente 80–84 unidades, mantendo um troço descendente. Reposicionados os núcleos que ficam sobre plataformas deslocadas.
+- Mantidos a estrutura de dois níveis, os três núcleos por nível, a saída e a lógica dos agentes.
+- A correção precisa ainda de confirmação manual no browser, saltando a rota completa do nível 2.
+
+## 6 de dezembro de 2026 - equilíbrio do número de agentes
+
+- Após jogar o nível 2, foi reportado que três agentes tornavam a progressão demasiado difícil, mesmo depois de corrigida a altura das plataformas.
+- Mantidos dois níveis, conforme a proposta aprovada; não foi acrescentado um terceiro nível nesta fase.
+- Reduzido o nível 2 de três para dois agentes: foi removida uma patrulha inferior e mantidas uma patrulha no chão e uma patrulha intermédia.
+- Atualizados README e guia de defesa para refletirem a nova configuração.
+- Falta confirmar no browser que a dificuldade ficou equilibrada sem impedir a demonstração da FSM, da Utility AI e do sinalizador.
+
+
+## 6 de dezembro de 2026 - prioridade consistente do sinalizador
+
+- Analisado o relato: o agente chegava ao sinalizador, voltava a perseguir o jogador quando o via e, noutro estado, podia não avaliar um novo sinal.
+- Corrigida a prioridade da Utility AI para PATROL, DETECT, CHASE, INVESTIGATE e RETURN: quando investigar vence, o agente mantém esse objetivo enquanto o sinal estiver ativo, mesmo vendo o jogador.
+- Ao chegar ao sinal, o agente permanece brevemente no local; um sinal já investigado deixa de o atrair repetidamente. Quando o sinal expira, o agente retoma a perseguição ou a rota.
+- Acrescentados testes unitários para a prioridade e a persistência do objetivo do sinalizador.
+- A confirmação visual final ainda deve ser feita no browser.

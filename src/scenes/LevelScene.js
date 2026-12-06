@@ -83,7 +83,7 @@ export class LevelScene extends Phaser.Scene {
 
   createCores() {
     const slots = Phaser.Utils.Array.Shuffle([...this.level.coreSlots]);
-    this.cores = this.physics.add.group();
+    this.cores = this.physics.add.group({ allowGravity: false });
     slots.forEach((slot) => {
       const core = new EnergyCore(this, slot.x, slot.y);
       this.cores.add(core);

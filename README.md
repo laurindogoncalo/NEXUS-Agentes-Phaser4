@@ -9,7 +9,7 @@ Trabalho da Unidade Curricular Sistemas Multimédia (2026/2027), Engenharia da C
 - Movimento com setas ou A/D e salto com Espaço.
 - Três núcleos por nível; a saída só abre após recolher todos.
 - Pontuação, vidas limitadas, dano, vitória, derrota e recomeço.
-- Dois níveis; o segundo contém mais plataformas e agentes.
+- Dois níveis; o segundo contém mais plataformas e dois agentes de segurança.
 - Sinalizador temporário limitado a dois usos por nível com tecla E.
 - Aleatoriedade controlada nos slots seguros dos núcleos e sentido das patrulhas.
 - Agentes com FSM real e sistema independente de Utility AI.
