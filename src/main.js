@@ -16,6 +16,10 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH
   },
+  input: {
+    // O jogador pode manter uma direção premida e saltar em simultâneo.
+    activePointers: 3
+  },
   physics: {
     default: 'arcade',
     arcade: {

@@ -6,6 +6,7 @@ export function shouldPrioritizeBeacon({ beaconActive, utilityAction, alreadyInv
 
 export class UtilityDecisionSystem {
   decide({ distanceToPlayer, playerVisible, beacon, beaconDistance, coreDistance }) {
+    // Cada distância é convertida para uma utilidade entre 0 e 1 antes da ponderação.
     const normalizedDistance = 1 - Math.min(distanceToPlayer / 600, 1);
 
     const chase = UTILITY_WEIGHTS.chasePlayerDistance * normalizedDistance
@@ -26,6 +27,7 @@ export class UtilityDecisionSystem {
       investigate
     };
 
+    // O objetivo com a maior pontuação ponderada orienta a decisão do agente.
     const selected = Object.entries(actions).sort((a, b) => b[1] - a[1])[0][0];
     return { selected, scores: actions };
   }

@@ -11,6 +11,7 @@ Trabalho da Unidade Curricular Sistemas Multimédia (2026/2027), Engenharia da C
 - Pontuação, vidas limitadas, dano, vitória, derrota e recomeço.
 - Dois níveis; o segundo contém mais plataformas e dois agentes de segurança.
 - Sinalizador temporário limitado a dois usos por nível com tecla E.
+- Botões no ecrã para mover, saltar e usar o sinalizador, disponíveis no computador e no telemóvel; no telemóvel, jogar na horizontal.
 - Aleatoriedade controlada nos slots seguros dos núcleos e sentido das patrulhas.
 - Agentes com FSM real e sistema independente de Utility AI.
 

@@ -100,3 +100,21 @@ Este diário contém apenas atividades realizadas nesta sessão.
 - A largura do mundo passou a ser definida por nível (1600 no nível 1 e 1800 no nível 2), e o chão acompanha toda a área.
 - Os limites da física e da câmara usam a largura configurada; elementos do HUD mantêm-se fixos com `scrollFactor(0)`.
 - A alteração não mexe na velocidade do jogador, nos saltos, nos núcleos, nas portas nem nas decisões da IA.
+
+## 8 de dezembro de 2026 - controlos tácteis e preparação da entrega
+
+- A pedido do estudante, acrescentados controlos tácteis para esquerda, direita, salto e sinalizador; o teclado continua disponível no computador.
+- A versão móvel usa orientação horizontal, com indicação para rodar o dispositivo quando está em retrato; três pontos de toque permitem mover e saltar ao mesmo tempo.
+- Acrescentados comentários em português na FSM, na Utility AI e na integração da decisão do sinalizador para facilitar a defesa do código.
+- Corrigidas no guia as notas antigas que marcavam a validação completa como pendente; a validação completa foi confirmada pelo estudante em 6 de dezembro.
+- Codex usado como apoio à implementação dos controlos, à explicação da lógica e à atualização da documentação. O estudante decidiu manter os dois níveis, as mecânicas e a dificuldade já ajustada; os botões tácteis são uma melhoria de acesso para dispositivos móveis.
+- Após observação do estudante, os botões tácteis foram reduzidos para tapar menos o cenário; a dica para os usar permanece cinco segundos e desaparece suavemente.
+- As mensagens de estado dos agentes deixaram de se repetir a cada ciclo: aparecem quando o estado muda e desaparecem automaticamente após cerca de dois segundos.
+- A pedido do estudante, os mesmos botões compactos passaram também a aparecer no computador, para a apresentação coincidir com a versão estreita do browser; os controlos de teclado foram mantidos.
+
+## 8 de dezembro de 2026 - renovação do menu inicial
+
+- Renovada a apresentação do menu com identidade visual de painel de comando NEXUS, detalhes de núcleo e melhor hierarquia entre título, missão, controlos e sinalizador.
+- Encurtadas as instruções dos cartões para evitar texto apertado; o botão principal passou a indicar claramente o início da operação e mantém o arranque por Enter.
+- Mantidos os controlos e regras de jogo existentes.
+- Após feedback do estudante, substituído o painel claro por uma interface escura de operações, com tipografia Trebuchet MS, emblema geométrico do núcleo e destaques turquesa/âmbar.

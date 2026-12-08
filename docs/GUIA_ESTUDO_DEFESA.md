@@ -92,7 +92,7 @@ Menu ou ecrã final reiniciam os valores de nível, pontuação e vidas.
 
 ## Roteiro de validação manual da partida
 
-Use este roteiro para demonstrar o jogo e confirmar os resultados no browser. A validação ponta a ponta ainda está pendente; os testes automatizados existentes cobrem a FSM e a Utility AI, não substituindo esta experiência completa.
+Use este roteiro para repetir a demonstração. O estudante confirmou a conclusão de uma partida completa no browser; os testes automatizados cobrem a FSM e a Utility AI, sem substituir a validação manual das mecânicas.
 
 1. No menu, inicia o jogo com **JOGAR** ou Enter. Confirma nível 1, três vidas e `NÚCLEOS 0/3`.
 2. Tenta alcançar a saída sem recolher os núcleos. Resultado esperado: a porta continua bloqueada e aparece uma mensagem de bloqueio.
@@ -103,14 +103,21 @@ Use este roteiro para demonstrar o jogo e confirmar os resultados no browser. A 
 7. Deixa um agente tocar no jogador. Confirma perda de uma vida e um breve período de invulnerabilidade. Repete até zero para confirmar o ecrã de derrota e testa o reinício também nesse caminho.
 8. Durante uma perseguição, usa **E**. Observa o sinalizador, o contador de usos e o estado do agente; quando a utilidade de investigar for maior, o agente deverá passar a `INVESTIGATE` e deslocar-se para o sinal.
 
-Controlos: setas ou **A/D** para mover, Espaço ou **W** para saltar, **E** para o sinalizador. Regista separadamente qualquer resultado que difira do esperado; não marques a partida como validada só com base nos testes unitários.
+Controlos no computador: setas ou **A/D** para mover, Espaço ou **W** para saltar, **E** para o sinalizador; também existem botões compactos no ecrã. No telemóvel, roda o ecrã para horizontal e usa os botões nas extremidades inferiores: esquerda/direita, saltar e sinalizador. A dica dos botões desaparece ao fim de cinco segundos. As mensagens do estado dos agentes aparecem apenas quando o estado muda e desaparecem ao fim de cerca de dois segundos.
 
 ## Observações da validação no browser - 5 de dezembro
 
 - O menu e o nível 1 abriram no browser do VS Code em `http://127.0.0.1:5174/` porque a porta 5173 já estava ocupada.
 - Durante a perseguição, o sinalizador consumiu uma utilização e o agente passou de `CHASE` para `INVESTIGATE`; o efeito visual apareceu junto do jogador.
 - Foi possível atingir o ecrã de derrota e usar `JOGAR NOVAMENTE`; a nova partida mostrou três vidas, zero pontos e zero núcleos.
-- Ficam pendentes a recolha dos três núcleos, o estado da saída, a mudança para o nível 2 e o ecrã de vitória. Não apresentar estes pontos como testados até confirmar o resultado no jogo.
+- À data dessa sessão, ainda estavam pendentes a recolha dos três núcleos, a saída, a mudança para o nível 2 e a vitória. A validação posterior foi confirmada pelo estudante em 6 de dezembro, conforme o diário.
+
+## Validação posterior da partida
+
+- O estudante confirmou que concluiu uma partida completa no browser, incluindo a progressão entre os dois níveis e a vitória.
+- A derrota e o reinício tinham sido observados anteriormente; o sinalizador foi observado a levar um agente de `CHASE` para `INVESTIGATE`.
+- A nova câmara horizontal foi verificada no browser em 7 de dezembro; a rolagem acompanha o jogador e o HUD fica fixo.
+- Os controlos tácteis foram acrescentados em 8 de dezembro e devem ser experimentados num telemóvel em orientação horizontal antes da demonstração.
 
 ## Entrega final segundo o enunciado
 
@@ -118,7 +125,7 @@ Além do jogo e do repositório, preparar um relatório de até seis páginas (c
 
 ## Acessibilidade dos saltos no nível 2
 
-O impulso vertical do jogador é 430 e a gravidade Arcade é 900. A altura máxima idealizada de um salto é aproximadamente `v²/(2g) = 430²/(2×900) ≈ 103` unidades. Uma plataforma mais de 103 unidades acima da superfície de partida não pode ser alcançada por um salto simples. No nível 2, os desníveis de 110–124 unidades excediam esse limite. As alturas dos degraus foram ajustadas para cerca de 80–84 unidades e os núcleos foram reposicionados sobre as plataformas correspondentes. A geometria ajustada ainda deve ser confirmada jogando a rota no browser.
+O impulso vertical do jogador é 430 e a gravidade Arcade é 900. A altura máxima idealizada de um salto é aproximadamente `v²/(2g) = 430²/(2×900) ≈ 103` unidades. Uma plataforma mais de 103 unidades acima da superfície de partida não pode ser alcançada por um salto simples. No nível 2, os desníveis de 110–124 unidades excediam esse limite. As alturas dos degraus foram ajustadas para cerca de 80–84 unidades e os núcleos foram reposicionados sobre as plataformas correspondentes; a conclusão da partida completa foi posteriormente confirmada pelo estudante.
 
 
 ## Como o agente reage ao sinalizador

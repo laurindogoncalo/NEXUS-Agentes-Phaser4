@@ -13,12 +13,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.invulnerable = false;
   }
 
-  update(cursors, keys) {
-    if (cursors.left.isDown || keys.A.isDown) {
+  update(cursors, keys, touchInput = null) {
+    const movingLeft = cursors.left.isDown || keys.A.isDown || Boolean(touchInput?.left);
+    const movingRight = cursors.right.isDown || keys.D.isDown || Boolean(touchInput?.right);
+
+    if (movingLeft) {
       this.setVelocityX(-GAME_SETTINGS.playerSpeed);
       this.setFlipX(true);
       if (this.body.blocked.down) this.play('player_run', true);
-    } else if (cursors.right.isDown || keys.D.isDown) {
+    } else if (movingRight) {
       this.setVelocityX(GAME_SETTINGS.playerSpeed);
       this.setFlipX(false);
       if (this.body.blocked.down) this.play('player_run', true);
@@ -27,7 +30,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
 
     const jumpPressed = Phaser.Input.Keyboard.JustDown(cursors.space) ||
-      Phaser.Input.Keyboard.JustDown(keys.W);
+      Phaser.Input.Keyboard.JustDown(keys.W) || Boolean(touchInput?.jumpPressed);
+    // O toque de salto é consumido uma única vez, mesmo que o jogador esteja no ar.
+    if (touchInput) touchInput.jumpPressed = false;
     if (jumpPressed && this.body.blocked.down) {
       this.setVelocityY(-GAME_SETTINGS.playerJump);
       this.scene.audioFeedback?.play('jump');

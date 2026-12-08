@@ -9,4 +9,25 @@ html, body, #game {
 canvas {
   display: block;
   image-rendering: pixelated;
+  touch-action: none;
+}
+
+#orientation-hint {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  #orientation-hint {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 32px;
+    box-sizing: border-box;
+    background: #071b33;
+    color: #b9f6ec;
+    font: 700 22px/1.4 Arial, sans-serif;
+    text-align: center;
+  }
 }

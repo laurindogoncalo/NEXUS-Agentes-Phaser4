@@ -26,6 +26,7 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
     const playerDistance = Phaser.Math.Distance.Between(this.x, this.y, player.x, player.y);
     const visible = this.canSeePlayer(player, playerDistance);
 
+    // A visibilidade e os temporizadores alimentam as transições da FSM.
     if (visible) {
       this.playerVisibleTimer += delta;
       this.playerLostTimer = 0;
@@ -168,6 +169,7 @@ export class SecurityAgent extends Phaser.Physics.Arcade.Sprite {
   shouldInvestigateBeacon(player, beaconPosition, cores, beaconActive, selectedAction = null) {
     if (!beaconActive || !beaconPosition) return false;
     const utilityAction = selectedAction ?? this.calculateUtility(player, beaconPosition, cores).selected;
+    // Um sinal vencedor mantém prioridade até ser investigado ou expirar.
     return shouldPrioritizeBeacon({
       beaconActive,
       utilityAction,

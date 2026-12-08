@@ -10,6 +10,8 @@ export class StateMachine {
     const execute = context[state]?.execute;
     const exit = context[state]?.exit;
 
+    // A transição fica pendente até ao início do ciclo seguinte, evitando mudar
+    // de estado a meio da execução do comportamento atual.
     if (this.pendingState && this.pendingState !== state) {
       exit?.(this.owner);
       this.state = this.pendingState;

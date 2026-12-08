@@ -31,6 +31,7 @@ export class LevelScene extends Phaser.Scene {
     this.createExit();
     this.createHud();
     this.configureControls();
+    this.createTouchControls();
     this.configureCollisions();
   }
 
@@ -295,7 +296,7 @@ export class LevelScene extends Phaser.Scene {
     this.statusText = this.add.text(640, 660, '', {
       fontFamily: 'Arial', fontSize: '20px', fontStyle: 'bold', color: '#17324d', align: 'center',
       backgroundColor: '#f7fbff', padding: { x: 16, y: 8 }
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(21);
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(21).setVisible(false);
     this.updateHud();
   }
 
@@ -306,6 +307,79 @@ export class LevelScene extends Phaser.Scene {
   configureControls() {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.keys = this.input.keyboard.addKeys('A,D,W,E');
+    this.touchInput = { left: false, right: false, jumpPressed: false };
+    this.activeTouchActions = new Map();
+  }
+
+  createTouchControls() {
+    // Os botões ficam disponíveis no computador e no telemóvel, sempre fixos à câmara.
+    this.statusText.setPosition(640, 525);
+    this.touchHint = this.add.text(640, 574, 'USA OS BOTÕES DO ECRÃ', {
+      fontFamily: 'Arial', fontSize: '14px', fontStyle: 'bold', color: '#b9f6ec',
+      backgroundColor: '#071b33', padding: { x: 8, y: 4 }
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(30);
+
+    // A dica fica visível durante cinco segundos e depois liberta o cenário.
+    this.time.delayedCall(5000, () => {
+      this.tweens.add({
+        targets: this.touchHint,
+        alpha: 0,
+        duration: 300,
+        onComplete: () => this.touchHint.setVisible(false)
+      });
+    });
+
+    this.createTouchButton(62, 650, '◀', 'left', 76, 70);
+    this.createTouchButton(150, 650, '▶', 'right', 76, 70);
+    this.createTouchButton(1105, 650, 'SALTAR', 'jump', 92, 70);
+    this.createTouchButton(1208, 650, 'E', 'beacon', 70, 70);
+
+    // Libertar o dedo fora do botão também termina o movimento contínuo.
+    this.input.on('pointerup', this.releaseTouchPointer, this);
+    this.input.on('pointerupoutside', this.releaseTouchPointer, this);
+  }
+
+  createTouchButton(x, y, label, action, width = 76, height = 70) {
+    const button = this.add.rectangle(x, y, width, height, 0x0b243d, 0.72)
+      .setStrokeStyle(3, 0x88c8db)
+      .setScrollFactor(0)
+      .setDepth(30)
+      .setInteractive();
+    this.add.text(x, y, label, {
+      fontFamily: 'Arial', fontSize: label === 'SALTAR' ? '14px' : '25px',
+      fontStyle: 'bold', color: '#ffffff', align: 'center'
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(31);
+
+    button.on('pointerdown', (pointer) => {
+      button.setFillStyle(0x1da39b, 0.92);
+      if (action === 'jump') {
+        this.touchInput.jumpPressed = true;
+      } else if (action === 'beacon') {
+        this.activateBeacon();
+      } else {
+        this.activeTouchActions.set(pointer.id, action);
+        this.updateTouchDirections();
+      }
+    });
+    button.on('pointerup', (pointer) => {
+      button.setFillStyle(0x0b243d, 0.78);
+      this.releaseTouchPointer(pointer);
+    });
+    button.on('pointerupoutside', (pointer) => {
+      button.setFillStyle(0x0b243d, 0.78);
+      this.releaseTouchPointer(pointer);
+    });
+  }
+
+  releaseTouchPointer(pointer) {
+    if (!this.activeTouchActions?.delete(pointer.id)) return;
+    this.updateTouchDirections();
+  }
+
+  updateTouchDirections() {
+    const heldActions = [...this.activeTouchActions.values()];
+    this.touchInput.left = heldActions.includes('left');
+    this.touchInput.right = heldActions.includes('right');
   }
 
   configureCollisions() {
@@ -322,7 +396,7 @@ export class LevelScene extends Phaser.Scene {
 
   update(time, delta) {
     if (this.ending) return;
-    this.player.update(this.cursors, this.keys);
+    this.player.update(this.cursors, this.keys, this.touchInput);
     this.agents.forEach((agent) => agent.updateAgent(this.player, this.beacon, this.cores, time, delta));
     this.updateAgentStatus();
 
@@ -344,11 +418,25 @@ export class LevelScene extends Phaser.Scene {
       this.exit.setTexture('exit_open');
       this.exitGlow.setVisible(true);
       this.tweens.add({ targets: this.exitGlow, alpha: 0.7, duration: 650, yoyo: true, repeat: -1 });
-      this.statusText.setText('Saída ativada - alcança a porta!');
+      this.showStatus('Saída ativada - alcança a porta!', 3500);
       this.statusText.setStyle({ color: '#ffd66b', backgroundColor: '#0a1d31' });
     } else {
-      this.statusText.setText(`Núcleo recolhido (${this.coresCollected}/3)`);
+      this.showStatus(`Núcleo recolhido (${this.coresCollected}/3)`);
     }
+  }
+
+  showStatus(message, durationMs = 2400) {
+    this.statusHideEvent?.remove(false);
+    this.statusFadeTween?.stop();
+    this.statusText.setText(message).setVisible(true).setAlpha(1);
+    this.statusHideEvent = this.time.delayedCall(durationMs, () => {
+      this.statusFadeTween = this.tweens.add({
+        targets: this.statusText,
+        alpha: 0,
+        duration: 250,
+        onComplete: () => this.statusText.setVisible(false).setAlpha(1)
+      });
+    });
   }
 
   activateBeacon() {
@@ -369,7 +457,7 @@ export class LevelScene extends Phaser.Scene {
   tryExit() {
     if (this.ending) return;
     if (this.coresCollected < 3) {
-      this.statusText.setText('A saída permanece bloqueada');
+      this.showStatus('A saída permanece bloqueada');
       return;
     }
 
@@ -402,8 +490,9 @@ export class LevelScene extends Phaser.Scene {
   updateAgentStatus() {
     if (!this.statusText || this.agents.length === 0) return;
     const states = this.agents.map((agent) => agent.stateMachine.state).join(' · ');
-    if (!this.coresCollected && this.statusText.active) {
-      this.statusText.setText(`Agentes: ${states}`);
+    if (!this.coresCollected && this.statusText.active && states !== this.lastAgentStatus) {
+      this.lastAgentStatus = states;
+      this.showStatus(`Agentes: ${states}`, 2200);
     }
   }
 }
