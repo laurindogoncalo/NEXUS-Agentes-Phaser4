@@ -93,3 +93,10 @@ Este diário contém apenas atividades realizadas nesta sessão.
 - A pedido do estudante, a saída desbloqueada passou a usar moldura dourada, portal turquesa e halo pulsante para se distinguir do cenário azul.
 - A mensagem apresentada ao recolher o terceiro núcleo também muda para dourado e fundo escuro.
 - A porta fechada, a condição dos três núcleos e a respetiva colisão mantêm o comportamento original.
+
+## 7 de dezembro de 2026 - câmara com seguimento horizontal
+
+- A pedido do estudante, acrescentado deslocamento suave da câmara para acompanhar o jogador nos dois níveis.
+- A largura do mundo passou a ser definida por nível (1600 no nível 1 e 1800 no nível 2), e o chão acompanha toda a área.
+- Os limites da física e da câmara usam a largura configurada; elementos do HUD mantêm-se fixos com `scrollFactor(0)`.
+- A alteração não mexe na velocidade do jogador, nos saltos, nos núcleos, nas portas nem nas decisões da IA.

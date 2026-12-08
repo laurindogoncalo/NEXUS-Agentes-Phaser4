@@ -163,7 +163,10 @@ export class LevelScene extends Phaser.Scene {
   }
 
   createWorld() {
-    this.add.rectangle(640, 360, 1280, 720, 0x0a1d31).setDepth(-20);
+    const worldWidth = this.level.worldWidth;
+    this.physics.world.setBounds(0, 0, worldWidth, 720);
+    this.cameras.main.setBounds(0, 0, worldWidth, 720);
+    this.add.rectangle(worldWidth / 2, 360, worldWidth, 720, 0x0a1d31).setDepth(-20);
     this.createBackdrop();
     this.platforms = this.physics.add.staticGroup();
     this.level.platforms.forEach(([x, y, width, height]) => {
@@ -175,17 +178,18 @@ export class LevelScene extends Phaser.Scene {
   createBackdrop() {
     const art = this.add.graphics().setDepth(-15);
     const coreLevel = this.levelNumber === 2;
+    const worldWidth = this.level.worldWidth;
 
     // Painéis escuros e grelha técnica mantêm o contraste dos elementos jogáveis.
-    art.fillStyle(0x102b45, 1).fillRect(0, 92, 1280, 540);
-    art.fillStyle(0x143550, 0.72).fillRect(0, 92, 1280, 16);
-    art.fillStyle(0x07172a, 0.65).fillRect(0, 108, 1280, 18);
+    art.fillStyle(0x102b45, 1).fillRect(0, 92, worldWidth, 540);
+    art.fillStyle(0x143550, 0.72).fillRect(0, 92, worldWidth, 16);
+    art.fillStyle(0x07172a, 0.65).fillRect(0, 108, worldWidth, 18);
     art.lineStyle(1, 0x2d6078, 0.25);
-    for (let y = 160; y < 630; y += 64) art.lineBetween(0, y, 1280, y);
-    for (let x = 32; x < 1280; x += 64) art.lineBetween(x, 126, x, 632);
+    for (let y = 160; y < 630; y += 64) art.lineBetween(0, y, worldWidth, y);
+    for (let x = 32; x < worldWidth; x += 64) art.lineBetween(x, 126, x, 632);
 
     // Bastidores de servidores e luzes de estado nas laterais da sala.
-    const rackXs = [26, 82, 1138, 1194];
+    const rackXs = [26, 82, 1138, 1194, worldWidth - 142, worldWidth - 86];
     rackXs.forEach((x, index) => {
       art.fillStyle(0x081a2b, 0.78).fillRect(x, 176, 38, 300);
       art.lineStyle(2, 0x315b70, 0.8).strokeRect(x, 176, 38, 300);
@@ -199,7 +203,7 @@ export class LevelScene extends Phaser.Scene {
 
     if (coreLevel) {
       // O laboratório central mostra a rede de sensores e o núcleo autónomo.
-      const cx = 640;
+      const cx = worldWidth / 2;
       const cy = 320;
       art.lineStyle(3, 0x53b9c9, 0.2).strokeCircle(cx, cy, 190);
       art.lineStyle(2, 0x53b9c9, 0.28).strokeCircle(cx, cy, 152);
@@ -207,7 +211,7 @@ export class LevelScene extends Phaser.Scene {
       art.fillStyle(0x14506b, 0.4).fillCircle(cx, cy, 74);
       art.fillStyle(0x1c8292, 0.35).fillCircle(cx, cy, 48);
 
-      const nodes = [[485, 225], [790, 214], [830, 355], [710, 462], [515, 420]];
+      const nodes = [[cx - 155, 225], [cx + 150, 214], [cx + 190, 355], [cx + 70, 462], [cx - 125, 420]];
       art.lineStyle(2, 0x67c7d0, 0.3);
       nodes.forEach(([x, y]) => art.lineBetween(cx, cy, x, y));
       nodes.forEach(([x, y], index) => {
@@ -217,8 +221,8 @@ export class LevelScene extends Phaser.Scene {
       art.fillStyle(0x75e1d7, 0.75).fillCircle(cx, cy, 7);
     } else {
       // Cabos, condutas e caixas técnicas caracterizam a ala de manutenção.
-      art.fillStyle(0x183d55, 0.9).fillRect(0, 138, 1280, 10);
-      art.fillStyle(0x234f65, 0.9).fillRect(0, 148, 1280, 4);
+      art.fillStyle(0x183d55, 0.9).fillRect(0, 138, worldWidth, 10);
+      art.fillStyle(0x234f65, 0.9).fillRect(0, 148, worldWidth, 4);
       art.lineStyle(4, 0x35718a, 0.48);
       art.lineBetween(160, 148, 160, 246);
       art.lineBetween(160, 246, 254, 246);
@@ -237,7 +241,7 @@ export class LevelScene extends Phaser.Scene {
     // Pequenas balizas de circuito ligam visualmente a arquitetura aos agentes inteligentes.
     const circuitPoints = coreLevel
       ? [[294, 180], [978, 164], [310, 504], [970, 520]]
-      : [[310, 188], [570, 202], [770, 186], [980, 188], [420, 470], [850, 500]];
+      : [[310, 188], [570, 202], [770, 186], [980, 188], [420, 470], [850, 500], [worldWidth - 180, 190], [worldWidth - 220, 500]];
     circuitPoints.forEach(([x, y], index) => {
       art.lineStyle(1, 0x62c8ca, 0.35).lineBetween(x - 24, y, x + 24, y);
       art.fillStyle(index % 2 === 0 ? 0x62d4c6 : 0xf0ca4a, 0.6).fillCircle(x, y, 3);
@@ -248,6 +252,7 @@ export class LevelScene extends Phaser.Scene {
   createPlayer() {
     const start = this.level.playerStart;
     this.player = new Player(this, start.x, start.y);
+    this.cameras.main.startFollow(this.player, false, 0.08, 0.04);
   }
 
   createCores() {
@@ -282,15 +287,15 @@ export class LevelScene extends Phaser.Scene {
     this.add.rectangle(640, 46, 1280, 92, 0x071b33).setScrollFactor(0).setDepth(20);
     this.levelText = this.add.text(40, 28, `NÍVEL ${this.levelNumber}/${this.levelManager.levels.length}`, {
       fontFamily: 'Arial', fontSize: '20px', fontStyle: 'bold', color: '#ffffff'
-    }).setDepth(21);
-    this.scoreText = this.add.text(300, 28, '', this.hudStyle()).setDepth(21);
-    this.livesText = this.add.text(560, 28, '', this.hudStyle()).setDepth(21);
-    this.coresText = this.add.text(760, 28, '', this.hudStyle()).setDepth(21);
-    this.beaconText = this.add.text(950, 28, '', this.hudStyle()).setDepth(21);
+    }).setScrollFactor(0).setDepth(21);
+    this.scoreText = this.add.text(300, 28, '', this.hudStyle()).setScrollFactor(0).setDepth(21);
+    this.livesText = this.add.text(560, 28, '', this.hudStyle()).setScrollFactor(0).setDepth(21);
+    this.coresText = this.add.text(760, 28, '', this.hudStyle()).setScrollFactor(0).setDepth(21);
+    this.beaconText = this.add.text(950, 28, '', this.hudStyle()).setScrollFactor(0).setDepth(21);
     this.statusText = this.add.text(640, 660, '', {
       fontFamily: 'Arial', fontSize: '20px', fontStyle: 'bold', color: '#17324d', align: 'center',
       backgroundColor: '#f7fbff', padding: { x: 16, y: 8 }
-    }).setOrigin(0.5).setDepth(21);
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(21);
     this.updateHud();
   }
 

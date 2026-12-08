@@ -29,6 +29,8 @@ O fundo é desenhado com Phaser Graphics por trás das plataformas. É decorativ
 
 A saída começa em cinzento escuro. Ao recolher o terceiro núcleo, passa para dourado e turquesa e recebe um halo pulsante; a mensagem de objetivo também muda para dourado. A alteração é apenas visual: o desbloqueio continua a depender do contador de três núcleos.
 
+A câmara acompanha o jogador horizontalmente com suavidade. `worldWidth` em `LevelManager` define o tamanho de cada área; os limites da física e da câmara usam esse valor. O HUD tem `scrollFactor(0)`, por isso continua fixo enquanto o cenário se desloca.
+
 ## FSM
 
 Os estados são `PATROL`, `DETECT`, `CHASE`, `INVESTIGATE` e `RETURN`.
