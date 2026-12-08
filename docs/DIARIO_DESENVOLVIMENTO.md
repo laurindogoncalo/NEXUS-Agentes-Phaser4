@@ -118,3 +118,7 @@ Este diário contém apenas atividades realizadas nesta sessão.
 - Encurtadas as instruções dos cartões para evitar texto apertado; o botão principal passou a indicar claramente o início da operação e mantém o arranque por Enter.
 - Mantidos os controlos e regras de jogo existentes.
 - Após feedback do estudante, substituído o painel claro por uma interface escura de operações, com tipografia Trebuchet MS, emblema geométrico do núcleo e destaques turquesa/âmbar.
+- Redimensionados e reposicionados os botões de ecrã a partir do tamanho visível do canvas; em ecrãs pequenos mantêm uma área confortável ao toque e acompanham redimensionamentos.
+- Preparado o relatório final em formato editável e PDF, com o diário anexado e as secções exigidas no enunciado; o nome completo do estudante foi incluído na capa.
+- Na verificação final, `npm test` passou (7/7) e `npm run build` concluiu; o Vite assinalou apenas que o bundle JavaScript excede 500 kB.
+- Após revisão do estudante, acrescentada uma conclusão breve ao relatório final antes das referências.

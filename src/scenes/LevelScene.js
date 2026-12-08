@@ -329,23 +329,30 @@ export class LevelScene extends Phaser.Scene {
       });
     });
 
-    this.createTouchButton(62, 650, '◀', 'left', 76, 70);
-    this.createTouchButton(150, 650, '▶', 'right', 76, 70);
-    this.createTouchButton(1105, 650, 'SALTAR', 'jump', 92, 70);
-    this.createTouchButton(1208, 650, 'E', 'beacon', 70, 70);
+    this.touchControls = [
+      this.createTouchButton('◀', 'left', 76, 70),
+      this.createTouchButton('▶', 'right', 76, 70),
+      this.createTouchButton('SALTAR', 'jump', 92, 70),
+      this.createTouchButton('E', 'beacon', 70, 70)
+    ];
+    this.layoutTouchControls();
+    this.scale.on('resize', this.layoutTouchControls, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', this.layoutTouchControls, this);
+    });
 
     // Libertar o dedo fora do botão também termina o movimento contínuo.
     this.input.on('pointerup', this.releaseTouchPointer, this);
     this.input.on('pointerupoutside', this.releaseTouchPointer, this);
   }
 
-  createTouchButton(x, y, label, action, width = 76, height = 70) {
-    const button = this.add.rectangle(x, y, width, height, 0x0b243d, 0.72)
+  createTouchButton(label, action, width = 76, height = 70) {
+    const button = this.add.rectangle(0, 0, width, height, 0x0b243d, 0.72)
       .setStrokeStyle(3, 0x88c8db)
       .setScrollFactor(0)
       .setDepth(30)
       .setInteractive();
-    this.add.text(x, y, label, {
+    const labelText = this.add.text(0, 0, label, {
       fontFamily: 'Arial', fontSize: label === 'SALTAR' ? '14px' : '25px',
       fontStyle: 'bold', color: '#ffffff', align: 'center'
     }).setOrigin(0.5).setScrollFactor(0).setDepth(31);
@@ -368,6 +375,48 @@ export class LevelScene extends Phaser.Scene {
     button.on('pointerupoutside', (pointer) => {
       button.setFillStyle(0x0b243d, 0.78);
       this.releaseTouchPointer(pointer);
+    });
+
+    return { button, labelText, label, action, width, height };
+  }
+
+  layoutTouchControls() {
+    if (!this.touchControls?.length) return;
+
+    // O canvas pode encolher com Scale.FIT. Dimensionamos em píxeis visíveis
+    // para os botões continuarem confortáveis ao toque em telemóveis.
+    const canvasBounds = this.game.canvas.getBoundingClientRect();
+    const displayScale = canvasBounds.width / this.game.canvas.width;
+    if (!displayScale) return;
+
+    const targetPixels = Phaser.Math.Clamp(canvasBounds.width * 0.07, 68, 96);
+    const size = Phaser.Math.Clamp(targetPixels / displayScale, 66, 164);
+    const height = size * 0.9;
+    const margin = 12 / displayScale;
+    const gap = 10 / displayScale;
+    const bottomY = 720 - margin - height / 2;
+    const [left, right, jump, beacon] = this.touchControls;
+
+    const leftWidth = size;
+    const rightWidth = size;
+    const jumpWidth = size * 1.35;
+    const beaconWidth = size * 0.95;
+    const leftX = margin + leftWidth / 2;
+    const rightX = leftX + leftWidth / 2 + gap + rightWidth / 2;
+    const beaconX = 1280 - margin - beaconWidth / 2;
+    const jumpX = beaconX - beaconWidth / 2 - gap - jumpWidth / 2;
+
+    [
+      [left, leftX, leftWidth],
+      [right, rightX, rightWidth],
+      [jump, jumpX, jumpWidth],
+      [beacon, beaconX, beaconWidth]
+    ].forEach(([control, x, width]) => {
+      control.button.setPosition(x, bottomY).setDisplaySize(width, height);
+      control.labelText.setPosition(x, bottomY);
+      const fontSize = control.label === 'SALTAR' ? size * 0.19 : size * 0.34;
+      control.labelText.setFontSize(Math.round(fontSize));
+      control.button.input.hitArea.setSize(control.width, control.height);
     });
   }
 

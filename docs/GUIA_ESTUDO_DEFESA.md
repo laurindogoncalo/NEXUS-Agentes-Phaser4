@@ -103,7 +103,7 @@ Use este roteiro para repetir a demonstração. O estudante confirmou a conclus�
 7. Deixa um agente tocar no jogador. Confirma perda de uma vida e um breve período de invulnerabilidade. Repete até zero para confirmar o ecrã de derrota e testa o reinício também nesse caminho.
 8. Durante uma perseguição, usa **E**. Observa o sinalizador, o contador de usos e o estado do agente; quando a utilidade de investigar for maior, o agente deverá passar a `INVESTIGATE` e deslocar-se para o sinal.
 
-Controlos no computador: setas ou **A/D** para mover, Espaço ou **W** para saltar, **E** para o sinalizador; também existem botões compactos no ecrã. No telemóvel, roda o ecrã para horizontal e usa os botões nas extremidades inferiores: esquerda/direita, saltar e sinalizador. A dica dos botões desaparece ao fim de cinco segundos. As mensagens do estado dos agentes aparecem apenas quando o estado muda e desaparecem ao fim de cerca de dois segundos.
+Controlos no computador: setas ou **A/D** para mover, Espaço ou **W** para saltar, **E** para o sinalizador; também existem botões no ecrã. No telemóvel, roda o ecrã para horizontal e usa os botões nas extremidades inferiores: esquerda/direita, saltar e sinalizador. O tamanho e o afastamento dos botões ajustam-se ao tamanho visível do canvas para manterem uma área de toque confortável, inclusive quando a janela é redimensionada. A dica dos botões desaparece ao fim de cinco segundos. As mensagens do estado dos agentes aparecem apenas quando o estado muda e desaparecem ao fim de cerca de dois segundos.
 
 ## Observações da validação no browser - 5 de dezembro
 
